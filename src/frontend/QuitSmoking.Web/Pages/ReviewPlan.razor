@@ -1,0 +1,270 @@
+@page "/review-plan"
+@attribute [Authorize]
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject TokenStorageService TokenStorage
+
+<PageTitle>Review Quit Plan</PageTitle>
+
+<h1>Your Quit Plan</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="text-center my-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading your plan...</p>
+    </div>
+}
+else if (plan == null)
+{
+    <div class="alert alert-info" role="alert">
+        <h4>No Quit Plan Found</h4>
+        <p>You haven't generated a quit plan yet.</p>
+        <a href="/generate-plan" class="btn btn-primary">Generate Your First Plan</a>
+    </div>
+}
+else
+{
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="mb-0">@plan.Title</h3>
+        </div>
+        <div class="card-body">
+            <p>@plan.Description</p>
+            
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>Version:</strong> @plan.Version
+                </div>
+                <div class="col-md-3">
+                    <strong>Status:</strong> 
+                    <span class="badge @GetStatusBadgeClass(plan.Status)">@plan.Status</span>
+                </div>
+                <div class="col-md-3">
+                    <strong>Start Date:</strong> @plan.StartDate.ToString("MMM dd, yyyy")
+                </div>
+                <div class="col-md-3">
+                    <strong>End Date:</strong> @plan.EndDate.ToString("MMM dd, yyyy")
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Created:</strong> @plan.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")
+                </div>
+                @if (plan.AcceptedAtUtc.HasValue)
+                {
+                    <div class="col-md-6">
+                        <strong>Accepted:</strong> @plan.AcceptedAtUtc.Value.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")
+                    </div>
+                }
+            </div>
+
+            @if (plan.Status == "Draft")
+            {
+                <button class="btn btn-success btn-lg" @onclick="AcceptPlan" disabled="@isAccepting">
+                    @if (isAccepting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        <span>Accepting...</span>
+                    }
+                    else
+                    {
+                        <span>Accept Plan & Start Journey</span>
+                    }
+                </button>
+            }
+            else if (plan.Status == "Accepted")
+            {
+                <a href="/my-tasks" class="btn btn-primary">View My Tasks</a>
+            }
+        </div>
+    </div>
+
+    <h3>Your Daily Tasks (@plan.Tasks.Count tasks)</h3>
+    
+    <div class="accordion" id="phasesAccordion">
+        @{
+            var phases = plan.Tasks
+                .GroupBy(t => t.Category ?? "General")
+                .OrderBy(g => GetPhaseOrder(g.Key))
+                .Select((group, index) => new { Group = group, Index = index });
+        }
+        
+        @foreach (var phase in phases)
+        {
+            var phaseId = $"phase{phase.Index}";
+            var collapseId = $"collapse{phase.Index}";
+            var isFirstPhase = phase.Index == 0;
+            
+            <div class="accordion-item mb-2">
+                <h2 class="accordion-header" id="@phaseId">
+                    <button class="accordion-button @(isFirstPhase ? "" : "collapsed")" type="button" 
+                            data-bs-toggle="collapse" data-bs-target="#@collapseId" 
+                            aria-expanded="@(isFirstPhase ? "true" : "false")" aria-controls="@collapseId">
+                        <strong>Phase: @phase.Group.Key</strong>
+                        <span class="badge bg-secondary ms-2">@phase.Group.Count() tasks</span>
+                    </button>
+                </h2>
+                <div id="@collapseId" class="accordion-collapse collapse @(isFirstPhase ? "show" : "")" 
+                     aria-labelledby="@phaseId" data-bs-parent="#phasesAccordion">
+                    <div class="accordion-body">
+                        <div class="list-group">
+                            @foreach (var task in phase.Group.OrderBy(t => t.DayNumber))
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-1">
+                                                Day @task.DayNumber: @task.Title
+                                                @if (task.Status == "Completed")
+                                                {
+                                                    <span class="badge bg-success ms-2">✓ Completed</span>
+                                                }
+                                            </h5>
+                                            <p class="mb-1">@task.Description</p>
+                                            <small>Scheduled: @task.ScheduledDate.ToString("MMM dd, yyyy")</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private QuitPlanResponse? plan;
+    private bool isLoading = true;
+    private bool isAccepting = false;
+    private string? errorMessage;
+    private string? successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlan();
+    }
+
+    private async Task LoadPlan()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                errorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            plan = await Http.GetFromJsonAsync<QuitPlanResponse>("/api/v1/quit-plans/latest");
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            plan = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading plan: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task AcceptPlan()
+    {
+        if (plan == null) return;
+
+        isAccepting = true;
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                errorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            var response = await Http.PostAsync($"/api/v1/quit-plans/{plan.Id}/accept", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                successMessage = "Plan accepted! You're ready to start your quit journey.";
+                await LoadPlan(); // Reload to show updated status
+            }
+            else
+            {
+                var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                errorMessage = error?.Message ?? "Failed to accept plan.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isAccepting = false;
+        }
+    }
+
+    private int GetPhaseOrder(string phase)
+    {
+        return phase switch
+        {
+            "Preparation" => 1,
+            "Reduction" => 2,
+            "Maintenance" => 3,
+            _ => 4
+        };
+    }
+
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Draft" => "bg-secondary",
+            "Accepted" => "bg-primary",
+            "Completed" => "bg-success",
+            "Abandoned" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    public sealed record QuitPlanResponse(Guid Id, int Version, DateOnly StartDate, DateOnly EndDate, string Title, string Description, string Status, DateTime CreatedAtUtc, DateTime? AcceptedAtUtc, List<QuitPlanTaskResponse> Tasks);
+    public sealed record QuitPlanTaskResponse(Guid Id, string Title, string Description, DateOnly ScheduledDate, int DayNumber, string? Category, string Status, DateTime? CompletedAtUtc);
+    public sealed record ErrorResponse(string Message);
+}

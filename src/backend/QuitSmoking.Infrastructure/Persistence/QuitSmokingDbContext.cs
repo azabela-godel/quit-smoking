@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuitSmoking.Domain.CollectionWindows;
+using QuitSmoking.Domain.QuitPlans;
 using QuitSmoking.Domain.QuitWindows;
 using QuitSmoking.Domain.SmokingEvents;
 using QuitSmoking.Domain.Users;
@@ -18,6 +19,8 @@ public sealed class QuitSmokingDbContext : DbContext
     public DbSet<SmokingEvent> SmokingEvents => Set<SmokingEvent>();
     public DbSet<CollectionWindow> CollectionWindows => Set<CollectionWindow>();
     public DbSet<QuitWindow> QuitWindows => Set<QuitWindow>();
+    public DbSet<QuitPlan> QuitPlans => Set<QuitPlan>();
+    public DbSet<QuitPlanTask> QuitPlanTasks => Set<QuitPlanTask>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -150,6 +153,90 @@ public sealed class QuitSmokingDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<QuitPlan>(entity =>
+        {
+            entity.ToTable("quit_plans");
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.UserId)
+                .IsRequired();
+
+            entity.Property(x => x.Version)
+                .IsRequired();
+
+            entity.Property(x => x.StartDate)
+                .IsRequired();
+
+            entity.Property(x => x.EndDate)
+                .IsRequired();
+
+            entity.Property(x => x.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(2000);
+
+            entity.Property(x => x.Status)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.Property(x => x.AcceptedAtUtc);
+
+            entity.HasIndex(x => x.UserId);
+            entity.HasIndex(x => new { x.UserId, x.Version });
+            entity.HasIndex(x => new { x.UserId, x.Status });
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasMany(x => x.Tasks)
+                .WithOne()
+                .HasForeignKey(x => x.QuitPlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<QuitPlanTask>(entity =>
+        {
+            entity.ToTable("quit_plan_tasks");
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.QuitPlanId)
+                .IsRequired();
+
+            entity.Property(x => x.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            entity.Property(x => x.Description)
+                .HasMaxLength(1000);
+
+            entity.Property(x => x.ScheduledDate)
+                .IsRequired();
+
+            entity.Property(x => x.DayNumber)
+                .IsRequired();
+
+            entity.Property(x => x.Category)
+                .HasMaxLength(50);
+
+            entity.Property(x => x.Status)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.Property(x => x.CompletedAtUtc);
+
+            entity.HasIndex(x => x.QuitPlanId);
+            entity.HasIndex(x => new { x.QuitPlanId, x.ScheduledDate });
+            entity.HasIndex(x => new { x.QuitPlanId, x.Status });
         });
     }
 }

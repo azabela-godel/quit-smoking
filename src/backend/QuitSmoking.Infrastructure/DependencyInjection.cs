@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using QuitSmoking.Application.Common;
+using QuitSmoking.Application.QuitPlans;
+using QuitSmoking.Infrastructure.AI;
 using QuitSmoking.Infrastructure.Persistence;
 using QuitSmoking.Infrastructure.Security;
 
@@ -27,8 +29,10 @@ public static class DependencyInjection
         services.AddScoped<ISmokingEventRepository, SmokingEventRepository>();
         services.AddScoped<ICollectionWindowRepository, CollectionWindowRepository>();
         services.AddScoped<IQuitWindowRepository, QuitWindowRepository>();
+        services.AddScoped<IQuitPlanRepository, QuitPlanRepository>();
         services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IQuitPlanGenerator, DeterministicQuitPlanGenerator>();
 
         return services;
     }
