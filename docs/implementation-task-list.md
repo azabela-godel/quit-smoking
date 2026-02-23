@@ -95,11 +95,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-C2 Select Quit Plan Window
 
-- [ ] T-C2-01 Add quit window fields to plan request contract.
-- [ ] T-C2-02 Implement business validation (minimum plan length, allowed boundaries).
-- [ ] T-C2-03 Add quit-window selector in Blazor planning page.
-- [ ] T-C2-04 Display selected window in plan summary UI.
-- [ ] T-C2-05 Add unit tests for quit-window business rules.
+- [x] T-C2-01 Add quit window fields to plan request contract.
+- [x] T-C2-02 Implement business validation (minimum plan length, allowed boundaries).
+- [x] T-C2-03 Add quit-window selector in Blazor planning page.
+- [x] T-C2-04 Display selected window in plan summary UI.
+- [x] T-C2-05 Add unit tests for quit-window business rules.
 
 ---
 
