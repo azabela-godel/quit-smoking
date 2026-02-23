@@ -7,6 +7,7 @@ using QuitSmoking.Application.Auth;
 using QuitSmoking.Application.CollectionWindows;
 using QuitSmoking.Application.QuitWindows;
 using QuitSmoking.Application.SmokingEvents;
+using QuitSmoking.Application.Statistics;
 using QuitSmoking.Infrastructure;
 using QuitSmoking.Infrastructure.Security;
 using QuitSmoking.Api.Middleware;
@@ -59,6 +60,7 @@ builder.Services.AddScoped<CreateCollectionWindowService>();
 builder.Services.AddScoped<GetCurrentCollectionWindowService>();
 builder.Services.AddScoped<CreateQuitWindowService>();
 builder.Services.AddScoped<GetCurrentQuitWindowService>();
+builder.Services.AddScoped<SmokingStatisticsService>();
 
 // JWT authentication
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
