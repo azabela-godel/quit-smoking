@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: quit-smoking-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quit_smoking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password_change_me}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quit-smoking-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    container_name: quit-smoking-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=quit_smoking;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres_password_change_me}
+      JwtSettings__Secret: ${JWT_SECRET:-your-super-secret-jwt-key-change-this-in-production}
+      JwtSettings__Issuer: ${JWT_ISSUER:-QuitSmokingApp}
+      JwtSettings__Audience: ${JWT_AUDIENCE:-QuitSmokingApp}
+      JwtSettings__ExpirationMinutes: ${JWT_EXPIRATION_MINUTES:-60}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+    networks:
+      - quit-smoking-network
+
+  # Frontend (Blazor WebAssembly)
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+    container_name: quit-smoking-web
+    restart: unless-stopped
+    environment:
+      NGINX_HOST: localhost
+      NGINX_PORT: 8080
+    ports:
+      - "8081:8080"
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - quit-smoking-network
+
+volumes:
+  postgres_data:
+    name: quit-smoking-postgres-data
+
+networks:
+  quit-smoking-network:
+    name: quit-smoking-network
+    driver: bridge
