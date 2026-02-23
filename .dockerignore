@@ -1,0 +1,39 @@
+# Git and metadata
+.git
+.gitignore
+.github/
+
+# Editor/IDE
+.vscode/
+.idea/
+
+# Build output
+**/bin/
+**/obj/
+**/out/
+**/dist/
+**/build/
+**/artifacts/
+
+# Test and coverage output
+**/TestResults/
+**/coverage/
+**/*.coverage
+**/*.coveragexml
+
+# Dependencies/cache
+**/node_modules/
+**/.nuget/
+
+# Environment and local config
+.env
+.env.*
+!.env.example
+
+# Logs and temp
+**/*.log
+**/*.tmp
+**/*.temp
+
+# Docs and local extras not required for image runtime
+docs/
