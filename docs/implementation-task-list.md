@@ -75,11 +75,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-B3 Edit/Delete Incorrect Events
 
-- [ ] T-B3-01 Implement `PUT /api/v1/smoking-events/{id}` with ownership checks.
-- [ ] T-B3-02 Implement `DELETE /api/v1/smoking-events/{id}` with ownership checks.
-- [ ] T-B3-03 Add confirmation dialog and edit form in Blazor.
-- [ ] T-B3-04 Trigger cache/state refresh after update/delete.
-- [ ] T-B3-05 Add integration tests for owner success and non-owner denial.
+- [x] T-B3-01 Implement `PUT /api/v1/smoking-events/{id}` with ownership checks.
+- [x] T-B3-02 Implement `DELETE /api/v1/smoking-events/{id}` with ownership checks.
+- [x] T-B3-03 Add confirmation dialog and edit form in Blazor.
+- [x] T-B3-04 Trigger cache/state refresh after update/delete.
+- [x] T-B3-05 Add integration tests for owner success and non-owner denial.
 
 ---
 

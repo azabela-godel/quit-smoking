@@ -60,6 +60,8 @@ builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddScoped<LogSmokingEventService>();
 builder.Services.AddScoped<GetSmokingEventsService>();
 builder.Services.AddScoped<GetDailyStatisticsService>();
+builder.Services.AddScoped<UpdateSmokingEventService>();
+builder.Services.AddScoped<DeleteSmokingEventService>();
 builder.Services.AddScoped<CreateCollectionWindowService>();
 builder.Services.AddScoped<GetCurrentCollectionWindowService>();
 builder.Services.AddScoped<CreateQuitWindowService>();
