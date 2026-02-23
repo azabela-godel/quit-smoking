@@ -1,0 +1,6 @@
+@QuitSmoking.Api_HostAddress = http://localhost:5178
+
+GET {{QuitSmoking.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
