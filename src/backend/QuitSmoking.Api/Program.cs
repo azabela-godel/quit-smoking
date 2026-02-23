@@ -57,6 +57,8 @@ builder.Services.AddScoped<RegisterUserService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddScoped<LogSmokingEventService>();
+builder.Services.AddScoped<GetSmokingEventsService>();
+builder.Services.AddScoped<GetDailyStatisticsService>();
 builder.Services.AddScoped<CreateCollectionWindowService>();
 builder.Services.AddScoped<GetCurrentCollectionWindowService>();
 builder.Services.AddScoped<CreateQuitWindowService>();

@@ -14,10 +14,17 @@ namespace QuitSmoking.Api.Controllers;
 public sealed class SmokingEventsController : ControllerBase
 {
     private readonly LogSmokingEventService logSmokingEventService;
+    private readonly GetSmokingEventsService getSmokingEventsService;
+    private readonly GetDailyStatisticsService getDailyStatisticsService;
 
-    public SmokingEventsController(LogSmokingEventService logSmokingEventService)
+    public SmokingEventsController(
+        LogSmokingEventService logSmokingEventService,
+        GetSmokingEventsService getSmokingEventsService,
+        GetDailyStatisticsService getDailyStatisticsService)
     {
         this.logSmokingEventService = logSmokingEventService;
+        this.getSmokingEventsService = getSmokingEventsService;
+        this.getDailyStatisticsService = getDailyStatisticsService;
     }
 
     [HttpPost]
@@ -50,5 +57,70 @@ public sealed class SmokingEventsController : ControllerBase
             request.Count);
 
         return Created($"/api/v1/smoking-events/{response.Id}", response);
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(List<SmokingEventResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEvents(
+        [FromQuery] DateOnly? from,
+        [FromQuery] DateOnly? to,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                          ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized(new ErrorResponse("Invalid or missing user ID."));
+        }
+
+        var events = await getSmokingEventsService.GetEventsAsync(
+            userId,
+            from,
+            to,
+            cancellationToken);
+
+        var response = events
+            .Select(e => new SmokingEventResponse(e.Id, e.EventTimeUtc, e.Count))
+            .OrderByDescending(e => e.EventTimeUtc)
+            .ToList();
+
+        return Ok(response);
+    }
+
+    [HttpGet("daily")]
+    [ProducesResponseType(typeof(List<DailyStatisticResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetDailyStatistics(
+        [FromQuery] DateOnly from,
+        [FromQuery] DateOnly to,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                          ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized(new ErrorResponse("Invalid or missing user ID."));
+        }
+
+        try
+        {
+            var stats = await getDailyStatisticsService.GetDailyStatsAsync(
+                userId,
+                from,
+                to,
+                cancellationToken);
+
+            var response = stats
+                .Select(s => new DailyStatisticResponse(s.Date, s.TotalCigarettes, s.EventCount))
+                .ToList();
+
+            return Ok(response);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new ErrorResponse(ex.Message));
+        }
     }
 }

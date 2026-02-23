@@ -66,12 +66,12 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-B2 View Daily and Period History
 
-- [ ] T-B2-01 Implement `GET /api/v1/smoking-events?from=&to=` with user ownership filtering.
-- [ ] T-B2-02 Implement `GET /api/v1/stats/daily?from=&to=` aggregation endpoint.
-- [ ] T-B2-03 Add date-range picker in Blazor history page.
-- [ ] T-B2-04 Build list + chart view from API responses.
-- [ ] T-B2-05 Ensure timezone conversion from UTC to profile timezone in UI.
-- [ ] T-B2-06 Add integration test verifying list totals match aggregate totals.
+- [x] T-B2-01 Implement `GET /api/v1/smoking-events?from=&to=` with user ownership filtering.
+- [x] T-B2-02 Implement `GET /api/v1/stats/daily?from=&to=` aggregation endpoint.
+- [x] T-B2-03 Add date-range picker in Blazor history page.
+- [x] T-B2-04 Build list + chart view from API responses.
+- [x] T-B2-05 Ensure timezone conversion from UTC to profile timezone in UI.
+- [x] T-B2-06 Add integration test verifying list totals match aggregate totals.
 
 ### US-B3 Edit/Delete Incorrect Events
 
@@ -126,21 +126,21 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-E1 Generate Initial AI Quit Plan
 
-- [ ] T-E1-01 Create `QuitPlan` and `QuitPlanTask` entities + migration.
-- [ ] T-E1-02 Define `IQuitPlanGenerator` application interface.
-- [ ] T-E1-03 Implement infrastructure adapter to AI provider.
-- [ ] T-E1-04 Build prompt composer from stats + selected windows + user constraints.
-- [ ] T-E1-05 Enforce JSON schema validation for AI output.
-- [ ] T-E1-06 Implement `POST /api/v1/quit-plans/generate` endpoint and persistence.
-- [ ] T-E1-07 Add retry and fallback deterministic plan behavior.
+- [x] T-E1-01 Create `QuitPlan` and `QuitPlanTask` entities + migration.
+- [x] T-E1-02 Define `IQuitPlanGenerator` application interface.
+- [x] T-E1-03 Implement infrastructure adapter to AI provider.
+- [x] T-E1-04 Build prompt composer from stats + selected windows + user constraints.
+- [x] T-E1-05 Enforce JSON schema validation for AI output.
+- [x] T-E1-06 Implement `POST /api/v1/quit-plans/generate` endpoint and persistence.
+- [x] T-E1-07 Add retry and fallback deterministic plan behavior.
 - [ ] T-E1-08 Add integration test covering generation + persistence version `1`.
 
 ### US-E2 Review and Accept Plan
 
-- [ ] T-E2-01 Implement `GET /api/v1/quit-plans/current` endpoint.
-- [ ] T-E2-02 Implement `POST /api/v1/quit-plans/{id}/accept` endpoint.
-- [ ] T-E2-03 Add plan viewer page (stages/tasks summary).
-- [ ] T-E2-04 Add Accept Plan action and active-plan status display.
+- [x] T-E2-01 Implement `GET /api/v1/quit-plans/current` endpoint.
+- [x] T-E2-02 Implement `POST /api/v1/quit-plans/{id}/accept` endpoint.
+- [x] T-E2-03 Add plan viewer page (stages/tasks summary).
+- [x] T-E2-04 Add Accept Plan action and active-plan status display.
 - [ ] T-E2-05 Add integration tests for accept flow and status transition.
 
 ### US-E3 Regenerate Plan After Relapse/Low Adherence
@@ -157,10 +157,10 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-F1 Complete Daily Plan Tasks
 
-- [ ] T-F1-01 Implement `POST /api/v1/quit-plan-tasks/{id}/complete` endpoint.
-- [ ] T-F1-02 Enforce task ownership and date constraints.
-- [ ] T-F1-03 Implement adherence metrics updater.
-- [ ] T-F1-04 Add task checklist UI by date.
+- [x] T-F1-01 Implement `POST /api/v1/quit-plan-tasks/{id}/complete` endpoint.
+- [x] T-F1-02 Enforce task ownership and date constraints.
+- [x] T-F1-03 Implement adherence metrics updater.
+- [x] T-F1-04 Add task checklist UI by date.
 - [ ] T-F1-05 Add integration tests for completion and authorization boundaries.
 
 ### US-F2 Log Relapse Event
