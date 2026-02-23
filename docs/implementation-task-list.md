@@ -30,7 +30,7 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-A1-02 Implement `POST /api/v1/auth/register` command handler and endpoint.
 - [x] T-A1-03 Add password policy validator (length/complexity).
 - [x] T-A1-04 Add duplicate email check and user-friendly error response.
-- [ ] T-A1-05 Add Blazor registration page with client-side validation.
+- [x] T-A1-05 Add Blazor registration page with client-side validation.
 - [x] T-A1-06 Add unit tests for password and duplicate-email rules.
 - [x] T-A1-07 Add integration test: successful register creates user profile row.
 
@@ -40,8 +40,8 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-A2-02 Implement access token + refresh token issuing.
 - [x] T-A2-03 Implement `POST /api/v1/auth/refresh` with rotation and revocation checks.
 - [x] T-A2-04 Persist refresh token metadata (hash, expiry, revoked flag).
-- [ ] T-A2-05 Add Blazor login flow and token storage strategy.
-- [ ] T-A2-06 Add auth guard for protected routes.
+- [x] T-A2-05 Add Blazor login flow and token storage strategy.
+- [x] T-A2-06 Add auth guard for protected routes.
 - [x] T-A2-07 Add integration tests for valid login, expired access token, invalid refresh token.
 
 ### US-A3 Login with Google (Optional)

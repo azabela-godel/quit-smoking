@@ -1,0 +1,12 @@
+@inject NavigationManager Navigation
+
+@code {
+    protected override void OnInitialized()
+    {
+        // Preserve the attempted URL as returnUrl so the user lands there after login.
+        // replace: true avoids a browser back-button redirect loop.
+        Navigation.NavigateTo(
+            $"/login?returnUrl={Uri.EscapeDataString(Navigation.Uri)}",
+            replace: true);
+    }
+}

@@ -13,15 +13,11 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
+        // Connection string is validated at startup time in Program.cs.
+        // A meaningful error is thrown there before the host starts accepting requests.
         services.AddDbContext<QuitSmokingDbContext>(options =>
         {
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                options.UseSqlite("Data Source=quit-smoking-dev.db");
-                return;
-            }
-
-            options.UseNpgsql(connectionString);
+            options.UseNpgsql(connectionString ?? string.Empty);
         });
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));

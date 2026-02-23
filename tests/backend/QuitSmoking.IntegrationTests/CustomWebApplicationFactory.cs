@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -33,8 +34,14 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
 
         builder.ConfigureServices(services =>
         {
+            // Remove the DbContext registration AND the provider-specific configuration
+            // actions that AddDbContext registers separately. Without removing these,
+            // both Npgsql (registered by AddInfrastructure) and Sqlite (added below)
+            // would end up in the same EF Core internal service provider, causing:
+            // "Services for database providers 'Npgsql...', 'Sqlite...' have been registered."
             services.RemoveAll(typeof(DbContextOptions<QuitSmokingDbContext>));
             services.RemoveAll(typeof(QuitSmokingDbContext));
+            services.RemoveAll(typeof(IDbContextOptionsConfiguration<QuitSmokingDbContext>));
 
             services.AddDbContext<QuitSmokingDbContext>(options =>
             {

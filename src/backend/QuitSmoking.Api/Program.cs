@@ -70,6 +70,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+// Validate required configuration early so the error message is clear.
+if (builder.Environment.IsProduction() || builder.Environment.IsStaging())
+{
+    var cs = builder.Configuration.GetConnectionString("DefaultConnection");
+    if (string.IsNullOrWhiteSpace(cs))
+    {
+        throw new InvalidOperationException(
+            "ConnectionStrings:DefaultConnection is required. " +
+            "Set it via environment variable, user secrets, or appsettings.");
+    }
+}
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

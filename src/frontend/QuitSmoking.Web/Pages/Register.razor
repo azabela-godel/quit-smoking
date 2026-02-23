@@ -1,0 +1,104 @@
+@page "/register"
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Create account</PageTitle>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm mt-5">
+                <div class="card-body p-4">
+                    <h2 class="card-title mb-4">Create account</h2>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">@errorMessage</div>
+                    }
+
+                    <EditForm Model="model" OnValidSubmit="HandleSubmit" FormName="register">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email address</label>
+                            <InputText id="email"
+                                       @bind-Value="model.Email"
+                                       class="form-control"
+                                       placeholder="you@example.com"
+                                       autocomplete="email" />
+                            <ValidationMessage For="@(() => model.Email)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <InputText id="password"
+                                       type="password"
+                                       @bind-Value="model.Password"
+                                       class="form-control"
+                                       autocomplete="new-password" />
+                            <div class="form-text">
+                                Min 8 characters — must include uppercase, lowercase, digit and special character.
+                            </div>
+                            <ValidationMessage For="@(() => model.Password)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirm" class="form-label">Confirm password</label>
+                            <InputText id="confirm"
+                                       type="password"
+                                       @bind-Value="model.ConfirmPassword"
+                                       class="form-control"
+                                       autocomplete="new-password" />
+                            <ValidationMessage For="@(() => model.ConfirmPassword)" class="text-danger small" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" disabled="@isBusy">
+                            @(isBusy ? "Creating account…" : "Create account")
+                        </button>
+                    </EditForm>
+
+                    <hr />
+
+                    <p class="text-center mb-0">
+                        Already have an account? <a href="/login">Sign in</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterModel model = new();
+    private string? errorMessage;
+    private bool isBusy;
+
+    private async Task HandleSubmit()
+    {
+        isBusy = true;
+        errorMessage = null;
+
+        var result = await AuthService.RegisterAsync(model.Email, model.Password);
+        isBusy = false;
+
+        if (result.Succeeded)
+            Navigation.NavigateTo("/login?registered=true");
+        else
+            errorMessage = result.ErrorMessage ?? "Registration failed.";
+    }
+
+    private sealed class RegisterModel
+    {
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password is required.")]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please confirm your password.")]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}
