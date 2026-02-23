@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using QuitSmoking.Domain.CollectionWindows;
 using QuitSmoking.Domain.QuitPlans;
 using QuitSmoking.Domain.QuitWindows;
+using QuitSmoking.Domain.Relapses;
 using QuitSmoking.Domain.SmokingEvents;
 using QuitSmoking.Domain.Users;
 
@@ -21,6 +22,7 @@ public sealed class QuitSmokingDbContext : DbContext
     public DbSet<QuitWindow> QuitWindows => Set<QuitWindow>();
     public DbSet<QuitPlan> QuitPlans => Set<QuitPlan>();
     public DbSet<QuitPlanTask> QuitPlanTasks => Set<QuitPlanTask>();
+    public DbSet<RelapseEvent> RelapseEvents => Set<RelapseEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -237,6 +239,32 @@ public sealed class QuitSmokingDbContext : DbContext
             entity.HasIndex(x => x.QuitPlanId);
             entity.HasIndex(x => new { x.QuitPlanId, x.ScheduledDate });
             entity.HasIndex(x => new { x.QuitPlanId, x.Status });
+        });
+
+        modelBuilder.Entity<RelapseEvent>(entity =>
+        {
+            entity.ToTable("relapse_events");
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.UserId)
+                .IsRequired();
+
+            entity.Property(x => x.RelapseTimeUtc)
+                .IsRequired();
+
+            entity.Property(x => x.Note)
+                .HasMaxLength(1000);
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(x => x.UserId);
+            entity.HasIndex(x => new { x.UserId, x.RelapseTimeUtc });
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

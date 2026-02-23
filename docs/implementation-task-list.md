@@ -165,11 +165,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-F2 Log Relapse Event
 
-- [ ] T-F2-01 Create `RelapseEvent` entity + migration.
-- [ ] T-F2-02 Implement `POST /api/v1/relapses` endpoint.
-- [ ] T-F2-03 Ensure relapse logging does not reset progress records.
-- [ ] T-F2-04 Add relapse form + immediate guidance panel in Blazor.
-- [ ] T-F2-05 Add integration tests for relapse creation and preserved history.
+- [x] T-F2-01 Create `RelapseEvent` entity + migration.
+- [x] T-F2-02 Implement `POST /api/v1/relapses` endpoint.
+- [x] T-F2-03 Ensure relapse logging does not reset progress records.
+- [x] T-F2-04 Add relapse form + immediate guidance panel in Blazor.
+- [x] T-F2-05 Add integration tests for relapse creation and preserved history.
 
 ### US-F3 View Adherence Summary
 

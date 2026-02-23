@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<ICollectionWindowRepository, CollectionWindowRepository>();
         services.AddScoped<IQuitWindowRepository, QuitWindowRepository>();
         services.AddScoped<IQuitPlanRepository, QuitPlanRepository>();
+        services.AddScoped<IRelapseEventRepository, RelapseEventRepository>();
         services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IQuitPlanGenerator, DeterministicQuitPlanGenerator>();
