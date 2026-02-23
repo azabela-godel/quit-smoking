@@ -9,7 +9,7 @@ using QuitSmoking.Infrastructure.Persistence;
 
 namespace QuitSmoking.IntegrationTests;
 
-public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     /// <summary>JWT secret used in integration tests — must be at least 32 chars.</summary>
     public const string TestJwtSecret = "integration-test-secret-key-32chars!!";

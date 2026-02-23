@@ -13,12 +13,12 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-PLAT-01 Create `.sln` and projects under `src/backend` and `src/frontend`.
 - [x] T-PLAT-02 Configure project references (`Api -> Application -> Domain`, `Infrastructure -> Application/Domain`, `Contracts` shared).
 - [x] T-PLAT-03 Add PostgreSQL connection, EF Core provider, and initial DbContext registration.
-- [ ] T-PLAT-04 Add baseline middleware: exception handling, problem details, request logging, CORS.
+- [x] T-PLAT-04 Add baseline middleware: exception handling, problem details, request logging, CORS.
 - [x] T-PLAT-05 Add JWT authentication and authorization policies.
 - [x] T-PLAT-06 Add API versioning (`/api/v1`) and OpenAPI/Swagger.
-- [ ] T-PLAT-07 Add Docker Compose services (`webapi`, `frontend`, `postgres`).
+- [x] T-PLAT-07 Add Docker Compose services (`webapi`, `frontend`, `postgres`).
 - [x] T-PLAT-08 Add test projects and test infrastructure (unit + integration test containers).
-- [ ] T-PLAT-09 Add CI workflow skeleton for build + tests.
+- [x] T-PLAT-09 Add CI workflow skeleton for build + tests.
 
 ---
 

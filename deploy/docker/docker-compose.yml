@@ -1,0 +1,64 @@
+# Docker Compose — QuitSmoking application stack
+#
+# Build context is the repository root (two levels up from this file).
+# Usage from the repo root:
+#   docker compose -f deploy/docker/docker-compose.yml up --build
+#
+# Or copy .env.example → .env and populate secrets before running.
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-quitsmoke}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quitsmoke}
+      POSTGRES_DB:       ${POSTGRES_DB:-quitsmoking}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quitsmoke}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Web API ────────────────────────────────────────────────────────────────
+  webapi:
+    build:
+      context: ../../
+      dockerfile: src/backend/QuitSmoking.Api/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;
+        Database=${POSTGRES_DB:-quitsmoking};
+        Username=${POSTGRES_USER:-quitsmoke};
+        Password=${POSTGRES_PASSWORD:-quitsmoke}
+      Jwt__Secret:   ${JWT_SECRET}
+      Jwt__Issuer:   QuitSmoking
+      Jwt__Audience: QuitSmoking
+      Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Frontend (placeholder) ─────────────────────────────────────────────────
+  # Uncomment once the Blazor WASM frontend has its own Dockerfile.
+  # frontend:
+  #   build:
+  #     context: ../../
+  #     dockerfile: src/frontend/QuitSmoking.Frontend/Dockerfile
+  #   ports:
+  #     - "5173:80"
+  #   depends_on:
+  #     - webapi
+
+volumes:
+  postgres_data:
