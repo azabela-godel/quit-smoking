@@ -58,11 +58,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-B1 Log Smoking Event
 
-- [ ] T-B1-01 Create `SmokingEvent` entity + migration.
-- [ ] T-B1-02 Implement `POST /api/v1/smoking-events` with validation (`count > 0`).
-- [ ] T-B1-03 Default missing event time to current UTC with timezone-aware conversion.
-- [ ] T-B1-04 Add Blazor quick-log component (time + count).
-- [ ] T-B1-05 Add integration tests for create success and invalid count rejection.
+- [x] T-B1-01 Create `SmokingEvent` entity + migration.
+- [x] T-B1-02 Implement `POST /api/v1/smoking-events` with validation (`count > 0`).
+- [x] T-B1-03 Default missing event time to current UTC with timezone-aware conversion.
+- [x] T-B1-04 Add Blazor quick-log component (time + count).
+- [x] T-B1-05 Add integration tests for create success and invalid count rejection.
 
 ### US-B2 View Daily and Period History
 

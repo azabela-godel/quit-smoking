@@ -1,0 +1,135 @@
+@page "/log-event"
+@attribute [Authorize]
+@using System.Net.Http.Json
+@using System.Net.Http.Headers  
+@inject HttpClient Http
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject TokenStorageService TokenStorage
+
+<PageTitle>Log Smoking Event</PageTitle>
+
+<h1>Log Smoking Event</h1>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success" role="alert">
+        @successMessage
+    </div>
+}
+
+<EditForm Model="@model" OnValidSubmit="@HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label for="eventTime" class="form-label">Time</label>
+        <InputDate id="eventTime" @bind-Value="model.EventDate" Type="InputDateType.Date" class="form-control" />
+        <InputDate @bind-Value="model.EventTime" Type="InputDateType.Time" class="form-control mt-1" />
+        <small class="form-text text-muted">Leave blank to use current time</small>
+    </div>
+
+    <div class="mb-3">
+        <label for="count" class="form-label">Number of Cigarettes</label>
+        <InputNumber id="count" @bind-Value="model.Count" class="form-control" />
+        <ValidationMessage For="@(() => model.Count)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+        @if (isSubmitting)
+        {
+            <span>Logging...</span>
+        }
+        else
+        {
+            <span>Log Event</span>
+        }
+    </button>
+</EditForm>
+
+@code {
+    private LogEventModel model = new();
+    private bool isSubmitting = false;
+    private string? errorMessage;
+    private string? successMessage;
+
+    protected override void OnInitialized()
+    {
+        // Default to current date and time
+        var now = DateTime.Now;
+        model.EventDate = DateOnly.FromDateTime(now);
+        model.EventTime = TimeOnly.FromDateTime(now);
+    }
+
+    private async Task HandleSubmit()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            DateTime? eventTimeUtc = null;
+            if (model.EventDate.HasValue && model.EventTime.HasValue)
+            {
+                var localDateTime = model.EventDate.Value.ToDateTime(model.EventTime.Value);
+                eventTimeUtc = localDateTime.ToUniversalTime();
+            }
+
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                errorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            var request = new
+            {
+                EventTimeUtc = eventTimeUtc,
+                Count = model.Count
+            };
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            var response = await Http.PostAsJsonAsync("/api/v1/smoking-events", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                successMessage = "Event logged successfully!";
+                // Reset form
+                model.Count = 1;
+                OnInitialized();
+            }
+            else
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                errorMessage = $"Failed to log event: {errorContent}";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"An error occurred: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private class LogEventModel
+    {
+        public DateOnly? EventDate { get; set; }
+        public TimeOnly? EventTime { get; set; }
+
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Count must be at least 1")]
+        public int Count { get; set; } = 1;
+    }
+}

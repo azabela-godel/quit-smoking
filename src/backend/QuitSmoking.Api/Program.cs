@@ -1,11 +1,16 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.IdentityModel.Tokens;
 using QuitSmoking.Application.Auth;
+using QuitSmoking.Application.SmokingEvents;
 using QuitSmoking.Infrastructure;
 using QuitSmoking.Infrastructure.Security;
 using QuitSmoking.Api.Middleware;
+
+// Clear default inbound claim type mappings so "sub" stays as "sub"
+JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +52,7 @@ builder.Services.AddHttpLogging(logging =>
 builder.Services.AddScoped<RegisterUserService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<RefreshTokenService>();
+builder.Services.AddScoped<LogSmokingEventService>();
 
 // JWT authentication
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
