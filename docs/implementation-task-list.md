@@ -87,11 +87,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-C1 Select Statistics Collection Window
 
-- [ ] T-C1-01 Create `CollectionWindow` entity + migration.
-- [ ] T-C1-02 Implement `POST /api/v1/collection-windows` with date-order validation.
-- [ ] T-C1-03 Implement `GET /api/v1/collection-windows/current` endpoint.
-- [ ] T-C1-04 Add Blazor UI for collection start/end date selection.
-- [ ] T-C1-05 Add integration tests for valid/invalid window creation.
+- [x] T-C1-01 Create `CollectionWindow` entity + migration.
+- [x] T-C1-02 Implement `POST /api/v1/collection-windows` with date-order validation.
+- [x] T-C1-03 Implement `GET /api/v1/collection-windows/current` endpoint.
+- [x] T-C1-04 Add Blazor UI for collection start/end date selection.
+- [x] T-C1-05 Add integration tests for valid/invalid window creation.
 
 ### US-C2 Select Quit Plan Window
 

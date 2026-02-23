@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ISmokingEventRepository, SmokingEventRepository>();
         services.AddScoped<ICollectionWindowRepository, CollectionWindowRepository>();
+        services.AddScoped<IQuitWindowRepository, QuitWindowRepository>();
         services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
 
