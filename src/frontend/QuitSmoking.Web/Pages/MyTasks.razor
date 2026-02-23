@@ -85,17 +85,18 @@ else
     else
     {
         <div class="list-group">
-            @foreach (var task in FilteredTasks().OrderBy(t => t.ScheduledDate).ThenBy(t => t.DayNumber))
+            @foreach (var task in FilteredTasks())
             {
-                <div class="list-group-item @(task.Status == "Completed" ? "list-group-item-success" : "")">
+                <div @key="@task.Id" class="list-group-item @(task.Status == "Completed" ? "list-group-item-success" : "")">
                     <div class="d-flex w-100 justify-content-between align-items-start">
                         <div class="flex-grow-1">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" 
+                                       id="task-@task.Id"
                                        checked="@(task.Status == "Completed")"
-                                       disabled="@(task.Status == "Completed" || isCompletingTask)"
-                                       @onchange="() => CompleteTask(task.Id)" />
-                                <label class="form-check-label">
+                                       disabled="@isCompletingTask"
+                                       @onchange="() => ToggleTaskCompletion(task)" />
+                                <label class="form-check-label" for="task-@task.Id">
                                     <h5 class="mb-1">
                                         Day @task.DayNumber: @task.Title
                                         @if (task.Category != null)
@@ -217,13 +218,65 @@ else
         }
     }
 
+    private async Task UncompleteTask(Guid taskId)
+    {
+        isCompletingTask = true;
+        errorMessage = null;
+        successMessage = null;
+
+        try
+        {
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                errorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            var response = await Http.PostAsync($"/api/v1/quit-plans/tasks/{taskId}/uncomplete", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                successMessage = "Task marked as incomplete.";
+                await LoadPlan(); // Reload to show updated task status
+            }
+            else
+            {
+                var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                errorMessage = error?.Message ?? "Failed to uncomplete task.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isCompletingTask = false;
+        }
+    }
+
+    private async Task ToggleTaskCompletion(QuitPlanTaskResponse task)
+    {
+        if (task.Status == "Completed")
+        {
+            await UncompleteTask(task.Id);
+        }
+        else
+        {
+            await CompleteTask(task.Id);
+        }
+    }
+
     private IEnumerable<QuitPlanTaskResponse> FilteredTasks()
     {
         if (plan == null) return Enumerable.Empty<QuitPlanTaskResponse>();
 
         var today = DateOnly.FromDateTime(DateTime.Today);
 
-        return selectedFilter switch
+        var filtered = selectedFilter switch
         {
             "Today" => plan.Tasks.Where(t => t.ScheduledDate == today),
             "Upcoming" => plan.Tasks.Where(t => t.ScheduledDate > today && t.Status == "Pending"),
@@ -231,6 +284,10 @@ else
             "All" => plan.Tasks,
             _ => plan.Tasks
         };
+
+        // Always maintain consistent ordering by ScheduledDate and DayNumber
+        // This prevents tasks from jumping around after completion
+        return filtered.OrderBy(t => t.ScheduledDate).ThenBy(t => t.DayNumber);
     }
 
     public sealed record QuitPlanResponse(Guid Id, int Version, DateOnly StartDate, DateOnly EndDate, string Title, string Description, string Status, DateTime CreatedAtUtc, DateTime? AcceptedAtUtc, List<QuitPlanTaskResponse> Tasks);

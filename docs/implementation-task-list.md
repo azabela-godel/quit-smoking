@@ -133,7 +133,7 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-E1-05 Enforce JSON schema validation for AI output.
 - [x] T-E1-06 Implement `POST /api/v1/quit-plans/generate` endpoint and persistence.
 - [x] T-E1-07 Add retry and fallback deterministic plan behavior.
-- [ ] T-E1-08 Add integration test covering generation + persistence version `1`.
+- [x] T-E1-08 Add integration test covering generation + persistence version `1`.
 
 ### US-E2 Review and Accept Plan
 
@@ -141,7 +141,7 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-E2-02 Implement `POST /api/v1/quit-plans/{id}/accept` endpoint.
 - [x] T-E2-03 Add plan viewer page (stages/tasks summary).
 - [x] T-E2-04 Add Accept Plan action and active-plan status display.
-- [ ] T-E2-05 Add integration tests for accept flow and status transition.
+- [x] T-E2-05 Add integration tests for accept flow and status transition.
 
 ### US-E3 Regenerate Plan After Relapse/Low Adherence
 
@@ -161,7 +161,7 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 - [x] T-F1-02 Enforce task ownership and date constraints.
 - [x] T-F1-03 Implement adherence metrics updater.
 - [x] T-F1-04 Add task checklist UI by date.
-- [ ] T-F1-05 Add integration tests for completion and authorization boundaries.
+- [x] T-F1-05 Add integration tests for completion and authorization boundaries.
 
 ### US-F2 Log Relapse Event
 

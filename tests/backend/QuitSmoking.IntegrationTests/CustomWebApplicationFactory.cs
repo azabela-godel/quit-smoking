@@ -32,7 +32,14 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
                 ["Jwt:Secret"] = TestJwtSecret,
                 ["Jwt:Issuer"] = "QuitSmoking",
                 ["Jwt:Audience"] = "QuitSmoking",
-                ["Jwt:AccessTokenExpirationMinutes"] = "15"
+                ["Jwt:AccessTokenExpirationMinutes"] = "15",
+                // Suppress all log messages during tests - show only test results
+                ["Logging:LogLevel:Default"] = "None",
+                ["Logging:LogLevel:Microsoft"] = "None",
+                ["Logging:LogLevel:Microsoft.AspNetCore"] = "None",
+                ["Logging:LogLevel:Microsoft.AspNetCore.HttpLogging"] = "None",
+                ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "None",
+                ["Logging:LogLevel:QuitSmoking"] = "None"
             });
         });
 
@@ -46,6 +53,12 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
             services.RemoveAll(typeof(DbContextOptions<QuitSmokingDbContext>));
             services.RemoveAll(typeof(QuitSmokingDbContext));
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<QuitSmokingDbContext>));
+
+            // Disable HTTP logging during tests by setting LoggingFields to None
+            services.PostConfigure<Microsoft.AspNetCore.HttpLogging.HttpLoggingOptions>(options =>
+            {
+                options.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.None;
+            });
 
             services.AddDbContext<QuitSmokingDbContext>(options =>
             {

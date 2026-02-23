@@ -54,6 +54,50 @@ public sealed class CompleteQuitPlanTaskService
             return CompleteTaskResult.Failure(ex.Message);
         }
     }
+
+    public async Task<CompleteTaskResult> UncompleteAsync(
+        Guid taskId,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        if (taskId == Guid.Empty)
+        {
+            return CompleteTaskResult.Failure("Task ID is required.");
+        }
+
+        if (userId == Guid.Empty)
+        {
+            return CompleteTaskResult.Failure("User ID is required.");
+        }
+
+        // Find the plan that contains this task
+        var plans = await quitPlanRepository.FindAllByUserIdAsync(userId, cancellationToken);
+        var plan = plans.FirstOrDefault(p => p.Tasks.Any(t => t.Id == taskId));
+
+        if (plan == null)
+        {
+            return CompleteTaskResult.Failure("Task not found or you do not have permission to uncomplete it.");
+        }
+
+        var task = plan.Tasks.FirstOrDefault(t => t.Id == taskId);
+        if (task == null)
+        {
+            return CompleteTaskResult.Failure("Task not found.");
+        }
+
+        try
+        {
+            task.Uncomplete();
+            quitPlanRepository.Update(plan);
+            await quitPlanRepository.SaveChangesAsync(cancellationToken);
+
+            return CompleteTaskResult.Success(task);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return CompleteTaskResult.Failure(ex.Message);
+        }
+    }
 }
 
 public sealed record CompleteTaskResult

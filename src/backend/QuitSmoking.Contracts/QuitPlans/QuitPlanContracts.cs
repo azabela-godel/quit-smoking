@@ -51,5 +51,5 @@ public sealed record AcceptPlanResponse(
 public sealed record CompleteTaskResponse(
     Guid Id,
     string Status,
-    DateTime CompletedAtUtc
+    DateTime? CompletedAtUtc
 );

@@ -189,6 +189,42 @@ public sealed class QuitPlansController : ControllerBase
         return Ok(response);
     }
 
+    [HttpPost("tasks/{taskId}/uncomplete")]
+    [ProducesResponseType(typeof(CompleteTaskResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UncompleteTask(
+        [FromRoute] Guid taskId,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                          ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized(new ErrorResponse("Invalid or missing user ID."));
+        }
+
+        var result = await completeTaskService.UncompleteAsync(taskId, userId, cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            if (result.ErrorMessage!.Contains("not found") || result.ErrorMessage.Contains("permission"))
+            {
+                return NotFound();
+            }
+            return BadRequest(new ErrorResponse(result.ErrorMessage));
+        }
+
+        var response = new CompleteTaskResponse(
+            result.Task!.Id,
+            result.Task.Status.ToString(),
+            result.Task.CompletedAtUtc
+        );
+
+        return Ok(response);
+    }
+
     private GenerateQuitPlanResponse MapToGenerateResponse(QuitPlan plan)
     {
         return new GenerateQuitPlanResponse(

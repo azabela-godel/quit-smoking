@@ -73,6 +73,17 @@ public sealed class QuitPlanTask
         CompletedAtUtc = DateTime.UtcNow;
     }
 
+    public void Uncomplete()
+    {
+        if (Status != TaskStatus.Completed)
+        {
+            throw new InvalidOperationException("Only completed tasks can be uncompleted.");
+        }
+
+        Status = TaskStatus.Pending;
+        CompletedAtUtc = null;
+    }
+
     public void Skip()
     {
         if (Status == TaskStatus.Completed)
