@@ -107,11 +107,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-D1 View Baseline Smoking Statistics
 
-- [ ] T-D1-01 Implement analytics service for avg cigarettes/day.
-- [ ] T-D1-02 Implement analytics service for frequency (events/day).
-- [ ] T-D1-03 Implement peak time-window calculation.
-- [ ] T-D1-04 Add dashboard widgets for baseline metrics.
-- [ ] T-D1-05 Add integration test for metrics correctness on seeded data.
+- [x] T-D1-01 Implement analytics service for avg cigarettes/day.
+- [x] T-D1-02 Implement analytics service for frequency (events/day).
+- [x] T-D1-03 Implement peak time-window calculation.
+- [x] T-D1-04 Add dashboard widgets for baseline metrics.
+- [x] T-D1-05 Add integration test for metrics correctness on seeded data.
 
 ### US-D2 Compare Progress Against Baseline
 
