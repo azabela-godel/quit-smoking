@@ -52,6 +52,16 @@ public sealed class RegisterUserServiceTests
             return Task.FromResult(existsByEmail);
         }
 
+        public Task<User?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<User?>(null);
+        }
+
+        public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<User?>(null);
+        }
+
         public Task AddAsync(User user, CancellationToken cancellationToken = default)
         {
             AddedUser = user;
@@ -70,6 +80,11 @@ public sealed class RegisterUserServiceTests
         public string HashPassword(User user, string password)
         {
             return "HASHED_PASSWORD";
+        }
+
+        public bool VerifyPassword(User user, string hash, string providedPassword)
+        {
+            return hash == "HASHED_PASSWORD" && providedPassword == "ValidPass1!";
         }
     }
 }

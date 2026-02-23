@@ -10,10 +10,17 @@ namespace QuitSmoking.Api.Controllers;
 public sealed class AuthController : ControllerBase
 {
     private readonly RegisterUserService registerUserService;
+    private readonly LoginService loginService;
+    private readonly RefreshTokenService refreshTokenService;
 
-    public AuthController(RegisterUserService registerUserService)
+    public AuthController(
+        RegisterUserService registerUserService,
+        LoginService loginService,
+        RefreshTokenService refreshTokenService)
     {
         this.registerUserService = registerUserService;
+        this.loginService = loginService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     [HttpPost("register")]
@@ -42,5 +49,39 @@ public sealed class AuthController : ControllerBase
             result.TimeZone!);
 
         return Created($"/api/v1/users/{response.UserId}", response);
+    }
+
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
+    {
+        var result = await loginService.LoginAsync(
+            new LoginCommand(request.Email, request.Password),
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            return Unauthorized(new ErrorResponse(result.ErrorMessage ?? "Invalid credentials."));
+        }
+
+        return Ok(new LoginResponse(result.AccessToken!, result.RefreshToken!));
+    }
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(RefreshTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
+    {
+        var result = await refreshTokenService.RefreshAsync(
+            new RefreshTokenCommand(request.RefreshToken),
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            return Unauthorized(new ErrorResponse(result.ErrorMessage ?? "Invalid or expired refresh token."));
+        }
+
+        return Ok(new RefreshTokenResponse(result.AccessToken!, result.NewRefreshToken!));
     }
 }

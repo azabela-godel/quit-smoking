@@ -12,4 +12,10 @@ public sealed class PasswordHasherService : IPasswordHasherService
     {
         return passwordHasher.HashPassword(user, password);
     }
+
+    public bool VerifyPassword(User user, string hash, string providedPassword)
+    {
+        var result = passwordHasher.VerifyHashedPassword(user, hash, providedPassword);
+        return result != PasswordVerificationResult.Failed;
+    }
 }
