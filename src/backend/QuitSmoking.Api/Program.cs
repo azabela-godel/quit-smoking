@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.IdentityModel.Tokens;
 using QuitSmoking.Application.Auth;
+using QuitSmoking.Application.CollectionWindows;
 using QuitSmoking.Application.SmokingEvents;
 using QuitSmoking.Infrastructure;
 using QuitSmoking.Infrastructure.Security;
@@ -53,6 +54,8 @@ builder.Services.AddScoped<RegisterUserService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddScoped<LogSmokingEventService>();
+builder.Services.AddScoped<CreateCollectionWindowService>();
+builder.Services.AddScoped<GetCurrentCollectionWindowService>();
 
 // JWT authentication
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()

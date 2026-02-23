@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuitSmoking.Domain.CollectionWindows;
 using QuitSmoking.Domain.SmokingEvents;
 using QuitSmoking.Domain.Users;
 
@@ -14,6 +15,7 @@ public sealed class QuitSmokingDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<SmokingEvent> SmokingEvents => Set<SmokingEvent>();
+    public DbSet<CollectionWindow> CollectionWindows => Set<CollectionWindow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -89,6 +91,32 @@ public sealed class QuitSmokingDbContext : DbContext
 
             entity.HasIndex(x => x.UserId);
             entity.HasIndex(x => new { x.UserId, x.EventTimeUtc });
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CollectionWindow>(entity =>
+        {
+            entity.ToTable("collection_windows");
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.UserId)
+                .IsRequired();
+
+            entity.Property(x => x.StartDate)
+                .IsRequired();
+
+            entity.Property(x => x.EndDate)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(x => x.UserId);
+            entity.HasIndex(x => new { x.UserId, x.CreatedAtUtc });
 
             entity.HasOne<User>()
                 .WithMany()
