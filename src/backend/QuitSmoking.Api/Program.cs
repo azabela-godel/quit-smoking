@@ -68,6 +68,7 @@ builder.Services.AddScoped<GetCurrentCollectionWindowService>();
 builder.Services.AddScoped<CreateQuitWindowService>();
 builder.Services.AddScoped<GetCurrentQuitWindowService>();
 builder.Services.AddScoped<SmokingStatisticsService>();
+builder.Services.AddScoped<StatisticsComparisonService>();
 builder.Services.AddScoped<GenerateQuitPlanService>();
 builder.Services.AddScoped<GetCurrentQuitPlanService>();
 builder.Services.AddScoped<AcceptQuitPlanService>();

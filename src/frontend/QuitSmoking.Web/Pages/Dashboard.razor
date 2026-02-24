@@ -133,6 +133,176 @@ else if (!isLoading && hasLoaded)
     </div>
 }
 
+<!-- Compare Progress Section -->
+<hr class="my-5" />
+<h2>Compare Progress</h2>
+<p class="text-muted">Compare your smoking behavior between two periods to measure improvement.</p>
+
+@if (!string.IsNullOrEmpty(comparisonErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @comparisonErrorMessage
+    </div>
+}
+
+<div class="mb-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h5>Baseline Period</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="baselineStartDate" class="form-label">Start Date</label>
+                    <input type="date" id="baselineStartDate" class="form-control" @bind="baselineStartDate" />
+                </div>
+                <div class="col-md-6">
+                    <label for="baselineEndDate" class="form-label">End Date</label>
+                    <input type="date" id="baselineEndDate" class="form-control" @bind="baselineEndDate" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h5>Current Period</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="currentStartDate" class="form-label">Start Date</label>
+                    <input type="date" id="currentStartDate" class="form-control" @bind="currentStartDate" />
+                </div>
+                <div class="col-md-6">
+                    <label for="currentEndDate" class="form-label">End Date</label>
+                    <input type="date" id="currentEndDate" class="form-control" @bind="currentEndDate" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button class="btn btn-success" @onclick="LoadComparison" disabled="@isComparisonLoading">
+            @if (isComparisonLoading)
+            {
+                <span>Comparing...</span>
+            }
+            else
+            {
+                <span>Compare Periods</span>
+            }
+        </button>
+    </div>
+</div>
+
+@if (comparison != null)
+{
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Baseline Period</h5>
+                    <small>@comparison.Baseline.StartDate.ToString("MMM dd, yyyy") - @comparison.Baseline.EndDate.ToString("MMM dd, yyyy")</small>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6>Cigarettes/Day</h6>
+                            <p class="display-6">@comparison.Baseline.AverageCigarettesPerDay.ToString("F2")</p>
+                        </div>
+                        <div class="col-6">
+                            <h6>Events/Day</h6>
+                            <p class="display-6">@comparison.Baseline.AverageEventsPerDay.ToString("F2")</p>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="text-center">
+                        <small class="text-muted">Total: @comparison.Baseline.TotalCigarettes cigarettes in @comparison.Baseline.TotalDays days</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Current Period</h5>
+                    <small>@comparison.Current.StartDate.ToString("MMM dd, yyyy") - @comparison.Current.EndDate.ToString("MMM dd, yyyy")</small>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6>Cigarettes/Day</h6>
+                            <p class="display-6">@comparison.Current.AverageCigarettesPerDay.ToString("F2")</p>
+                        </div>
+                        <div class="col-6">
+                            <h6>Events/Day</h6>
+                            <p class="display-6">@comparison.Current.AverageEventsPerDay.ToString("F2")</p>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="text-center">
+                        <small class="text-muted">Total: @comparison.Current.TotalCigarettes cigarettes in @comparison.Current.TotalDays days</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header @GetComparisonHeaderClass()">
+            <h5 class="mb-0 text-white">Comparison Results</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6>Cigarettes/Day Reduction</h6>
+                        <p class="@GetChangeClass(comparison.Comparison.CigarettesPerDayReductionPercent)" style="font-size: 2rem; font-weight: bold;">
+                            @FormatPercentage(comparison.Comparison.CigarettesPerDayReductionPercent)
+                        </p>
+                        <small class="text-muted">
+                            (@FormatDifference(comparison.Comparison.CigarettesPerDayDifference) cigarettes/day)
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6>Events/Day Reduction</h6>
+                        <p class="@GetChangeClass(comparison.Comparison.EventsPerDayReductionPercent)" style="font-size: 2rem; font-weight: bold;">
+                            @FormatPercentage(comparison.Comparison.EventsPerDayReductionPercent)
+                        </p>
+                        <small class="text-muted">
+                            (@FormatDifference(comparison.Comparison.EventsPerDayDifference) events/day)
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <h6>Total Cigarettes Reduction</h6>
+                        <p class="@GetChangeClass(comparison.Comparison.TotalCigarettesReductionPercent)" style="font-size: 2rem; font-weight: bold;">
+                            @FormatPercentage(comparison.Comparison.TotalCigarettesReductionPercent)
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="text-center">
+                @if (comparison.Comparison.CigarettesPerDayReductionPercent > 0)
+                {
+                    <p class="text-success mb-0">
+                        <strong>Great progress!</strong> You're smoking @Math.Abs(comparison.Comparison.CigarettesPerDayDifference).ToString("F2") fewer cigarettes per day.
+                    </p>
+                }
+                else if (comparison.Comparison.CigarettesPerDayReductionPercent < 0)
+                {
+                    <p class="text-danger mb-0">
+                        <strong>Keep trying!</strong> Your smoking has increased. Consider reviewing your quit plan.
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">
+                        No change in smoking behavior between the two periods.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private SmokingStatisticsResponse? statistics;
     private bool isLoading = false;
@@ -247,5 +417,122 @@ else if (!isLoading && hasLoaded)
     public class ErrorResponse
     {
         public string Message { get; set; } = string.Empty;
+    }
+
+    // Comparison properties
+    private DateTime baselineStartDate = DateTime.Today.AddDays(-14);
+    private DateTime baselineEndDate = DateTime.Today.AddDays(-8);
+    private DateTime currentStartDate = DateTime.Today.AddDays(-7);
+    private DateTime currentEndDate = DateTime.Today;
+    private StatisticsComparisonResponse? comparison;
+    private bool isComparisonLoading = false;
+    private string comparisonErrorMessage = string.Empty;
+
+    private async Task LoadComparison()
+    {
+        isComparisonLoading = true;
+        comparisonErrorMessage = string.Empty;
+        comparison = null;
+
+        try
+        {
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                comparisonErrorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            var response = await Http.GetAsync(
+                $"/api/v1/statistics/smoking/compare?baselineStartDate={DateOnly.FromDateTime(baselineStartDate):yyyy-MM-dd}&baselineEndDate={DateOnly.FromDateTime(baselineEndDate):yyyy-MM-dd}&currentStartDate={DateOnly.FromDateTime(currentStartDate):yyyy-MM-dd}&currentEndDate={DateOnly.FromDateTime(currentEndDate):yyyy-MM-dd}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                comparison = await response.Content.ReadFromJsonAsync<StatisticsComparisonResponse>();
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                comparisonErrorMessage = "Session expired. Please log in again.";
+                Navigation.NavigateTo("/login");
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
+                comparisonErrorMessage = error?.Message ?? "Invalid date ranges. Please check your inputs.";
+            }
+            else
+            {
+                comparisonErrorMessage = $"Failed to load comparison: {response.StatusCode}";
+            }
+        }
+        catch (Exception ex)
+        {
+            comparisonErrorMessage = $"Error loading comparison: {ex.Message}";
+        }
+        finally
+        {
+            isComparisonLoading = false;
+        }
+    }
+
+    private string GetChangeClass(decimal reductionPercent)
+    {
+        if (reductionPercent > 0)
+            return "text-success";
+        else if (reductionPercent < 0)
+            return "text-danger";
+        else
+            return "text-muted";
+    }
+
+    private string GetComparisonHeaderClass()
+    {
+        if (comparison == null)
+            return "bg-secondary";
+
+        var avgReduction = comparison.Comparison.CigarettesPerDayReductionPercent;
+        if (avgReduction > 0)
+            return "bg-success";
+        else if (avgReduction < 0)
+            return "bg-danger";
+        else
+            return "bg-secondary";
+    }
+
+    private string FormatPercentage(decimal percent)
+    {
+        var sign = percent > 0 ? "↓" : percent < 0 ? "↑" : "";
+        return $"{sign} {Math.Abs(percent):F2}%";
+    }
+
+    private string FormatDifference(decimal difference)
+    {
+        var sign = difference > 0 ? "↓" : difference < 0 ? "↑" : "";
+        return $"{sign} {Math.Abs(difference):F2}";
+    }
+
+    private string FormatDifference(int difference)
+    {
+        var sign = difference > 0 ? "↓" : difference < 0 ? "↑" : "";
+        return $"{sign} {Math.Abs(difference)}";
+    }
+
+    public class StatisticsComparisonResponse
+    {
+        public SmokingStatisticsResponse Baseline { get; set; } = null!;
+        public SmokingStatisticsResponse Current { get; set; } = null!;
+        public ComparisonMetrics Comparison { get; set; } = null!;
+    }
+
+    public class ComparisonMetrics
+    {
+        public decimal CigarettesPerDayReductionPercent { get; set; }
+        public decimal EventsPerDayReductionPercent { get; set; }
+        public decimal TotalCigarettesReductionPercent { get; set; }
+        public int CigarettesPerDayDifference { get; set; }
+        public decimal EventsPerDayDifference { get; set; }
     }
 }
