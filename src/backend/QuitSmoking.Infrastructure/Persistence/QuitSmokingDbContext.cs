@@ -23,6 +23,7 @@ public sealed class QuitSmokingDbContext : DbContext
     public DbSet<QuitPlan> QuitPlans => Set<QuitPlan>();
     public DbSet<QuitPlanTask> QuitPlanTasks => Set<QuitPlanTask>();
     public DbSet<RelapseEvent> RelapseEvents => Set<RelapseEvent>();
+    public DbSet<PlanAdjustment> PlanAdjustments => Set<PlanAdjustment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -264,6 +265,42 @@ public sealed class QuitSmokingDbContext : DbContext
             entity.HasOne<User>()
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PlanAdjustment>(entity =>
+        {
+            entity.ToTable("plan_adjustments");
+            entity.HasKey(x => x.Id);
+
+            entity.Property(x => x.PreviousPlanId)
+                .IsRequired();
+
+            entity.Property(x => x.NewPlanId)
+                .IsRequired();
+
+            entity.Property(x => x.TriggerType)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            entity.Property(x => x.Reason)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            entity.Property(x => x.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(x => x.PreviousPlanId);
+            entity.HasIndex(x => x.NewPlanId);
+
+            entity.HasOne<QuitPlan>()
+                .WithMany()
+                .HasForeignKey(x => x.PreviousPlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<QuitPlan>()
+                .WithMany()
+                .HasForeignKey(x => x.NewPlanId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

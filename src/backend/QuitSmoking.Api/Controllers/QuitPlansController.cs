@@ -18,17 +18,20 @@ public sealed class QuitPlansController : ControllerBase
     private readonly GetCurrentQuitPlanService getCurrentQuitPlanService;
     private readonly AcceptQuitPlanService acceptQuitPlanService;
     private readonly CompleteQuitPlanTaskService completeTaskService;
+    private readonly AdjustQuitPlanService adjustQuitPlanService;
 
     public QuitPlansController(
         GenerateQuitPlanService generateQuitPlanService,
         GetCurrentQuitPlanService getCurrentQuitPlanService,
         AcceptQuitPlanService acceptQuitPlanService,
-        CompleteQuitPlanTaskService completeTaskService)
+        CompleteQuitPlanTaskService completeTaskService,
+        AdjustQuitPlanService adjustQuitPlanService)
     {
         this.generateQuitPlanService = generateQuitPlanService;
         this.getCurrentQuitPlanService = getCurrentQuitPlanService;
         this.acceptQuitPlanService = acceptQuitPlanService;
         this.completeTaskService = completeTaskService;
+        this.adjustQuitPlanService = adjustQuitPlanService;
     }
 
     [HttpPost("generate")]
@@ -223,6 +226,72 @@ public sealed class QuitPlansController : ControllerBase
         );
 
         return Ok(response);
+    }
+
+    [HttpPost("{planId}/adjust")]
+    [ProducesResponseType(typeof(AdjustQuitPlanResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AdjustPlan(
+        [FromRoute] Guid planId,
+        [FromBody] AdjustQuitPlanRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                          ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized(new ErrorResponse("Invalid or missing user ID."));
+        }
+
+        var result = await adjustQuitPlanService.AdjustAsync(
+            planId,
+            userId,
+            request.Reason,
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            if (result.ErrorMessage!.Contains("not found"))
+            {
+                return NotFound(new ErrorResponse(result.ErrorMessage));
+            }
+
+            if (result.ErrorMessage.Contains("permission"))
+            {
+                return Unauthorized(new ErrorResponse(result.ErrorMessage));
+            }
+
+            return BadRequest(new ErrorResponse(result.ErrorMessage));
+        }
+
+        var response = new AdjustQuitPlanResponse(
+            result.NewPlan!.Id,
+            result.NewPlan.Version,
+            result.PreviousVersion!.Value,
+            result.Adjustment!.TriggerType,
+            result.Adjustment.Reason,
+            result.NewPlan.StartDate,
+            result.NewPlan.EndDate,
+            result.NewPlan.Title,
+            result.NewPlan.Description,
+            result.NewPlan.Tasks.Select(t => new QuitPlanTaskResponse(
+                t.Id,
+                t.Title,
+                t.Description,
+                t.ScheduledDate,
+                t.DayNumber,
+                t.Category,
+                t.Status.ToString(),
+                t.CompletedAtUtc
+            )).ToList()
+        );
+
+        return CreatedAtAction(
+            nameof(GetCurrentPlan),
+            new { },
+            response);
     }
 
     private GenerateQuitPlanResponse MapToGenerateResponse(QuitPlan plan)

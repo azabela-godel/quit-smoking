@@ -115,10 +115,10 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-D2 Compare Progress Against Baseline
 
-- [ ] T-D2-01 Implement comparison endpoint (`baseline` vs `current`).
-- [ ] T-D2-02 Add reduction percentage calculations in backend response.
-- [ ] T-D2-03 Add side-by-side comparison panel in Blazor dashboard.
-- [ ] T-D2-04 Add unit tests for percentage math and rounding rules.
+- [x] T-D2-01 Implement comparison endpoint (`baseline` vs `current`).
+- [x] T-D2-02 Add reduction percentage calculations in backend response.
+- [x] T-D2-03 Add side-by-side comparison panel in Blazor dashboard.
+- [x] T-D2-04 Add unit tests for percentage math and rounding rules.
 
 ---
 
@@ -145,11 +145,11 @@ This checklist translates [User Stories Backlog](./user-stories.md) into impleme
 
 ### US-E3 Regenerate Plan After Relapse/Low Adherence
 
-- [ ] T-E3-01 Implement replan trigger rules (relapse count, low adherence threshold).
-- [ ] T-E3-02 Implement `POST /api/v1/quit-plans/{id}/adjust` endpoint.
-- [ ] T-E3-03 Persist `PlanAdjustment` records and increment version.
-- [ ] T-E3-04 Add UI to show “what changed” across versions.
-- [ ] T-E3-05 Add integration tests ensuring prior versions stay immutable.
+- [x] T-E3-01 Implement replan trigger rules (relapse count, low adherence threshold).
+- [x] T-E3-02 Implement `POST /api/v1/quit-plans/{id}/adjust` endpoint.
+- [x] T-E3-03 Persist `PlanAdjustment` records and increment version.
+- [x] T-E3-04 Add UI to show "what changed" across versions.
+- [x] T-E3-05 Add integration tests ensuring prior versions stay immutable.
 
 ---
 

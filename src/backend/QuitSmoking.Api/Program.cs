@@ -74,6 +74,8 @@ builder.Services.AddScoped<GetCurrentQuitPlanService>();
 builder.Services.AddScoped<AcceptQuitPlanService>();
 builder.Services.AddScoped<CompleteQuitPlanTaskService>();
 builder.Services.AddScoped<LogRelapseService>();
+builder.Services.AddScoped<PlanAdjustmentTriggerService>();
+builder.Services.AddScoped<AdjustQuitPlanService>();
 
 // JWT authentication
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()

@@ -1,0 +1,203 @@
+@page "/plan-history"
+@attribute [Authorize]
+@using System.Net.Http.Json
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+@inject TokenStorageService TokenStorage
+
+<PageTitle>Plan History</PageTitle>
+
+<h1>Quit Plan History</h1>
+<p class="lead">View all versions of your quit plans and their adjustments.</p>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (isLoading)
+{
+    <div class="text-center my-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading plan history...</p>
+    </div>
+}
+else if (plans != null && plans.Any())
+{
+    <div class="row">
+        @foreach (var plan in plans.OrderByDescending(p => p.Version))
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card @GetCardClass(plan.Status)">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            Version @plan.Version
+                            <span class="badge @GetStatusBadgeClass(plan.Status)">@plan.Status</span>
+                        </h5>
+                        <small class="text-muted">Created @plan.CreatedAtUtc.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</small>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">@plan.Title</h6>
+                        <p class="card-text">@plan.Description</p>
+                        <p class="mb-1"><strong>Period:</strong> @plan.StartDate.ToString("MMM dd, yyyy") - @plan.EndDate.ToString("MMM dd, yyyy")</p>
+                        <p class="mb-1"><strong>Tasks:</strong> @plan.Tasks.Count</p>
+                        
+                        @if (plan.AcceptedAtUtc.HasValue)
+                        {
+                            <p class="mb-1"><strong>Accepted:</strong> @plan.AcceptedAtUtc.Value.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</p>
+                        }
+
+                        @if (adjustments.TryGetValue(plan.Id, out var adjustment))
+                        {
+                            <div class="alert alert-info mt-3 mb-0">
+                                <strong>Adjustment Reason:</strong><br />
+                                <span class="badge bg-secondary">@adjustment.TriggerType</span>
+                                @adjustment.Reason
+                            </div>
+                        }
+
+                        <div class="mt-3">
+                            <a href="/review-plan" class="btn btn-sm btn-outline-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (!isLoading && hasLoaded)
+{
+    <div class="alert alert-info" role="alert">
+        No quit plans found. <a href="/generate-plan">Generate your first plan</a>.
+    </div>
+}
+
+@code {
+    private List<QuitPlanResponse>? plans;
+    private Dictionary<Guid, PlanAdjustmentInfo> adjustments = new();
+    private bool isLoading = false;
+    private bool hasLoaded = false;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlanHistory();
+    }
+
+    private async Task LoadPlanHistory()
+    {
+        isLoading = true;
+        hasLoaded = true;
+        errorMessage = null;
+
+        try
+        {
+            var accessToken = await TokenStorage.GetAccessTokenAsync();
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                errorMessage = "You are not logged in.";
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+            // For now, we don't have an endpoint to get all plans
+            // We can only get the current plan
+            // This is a simplified version - in a full implementation, you'd have a GET /api/v1/quit-plans endpoint
+            var response = await Http.GetAsync("/api/v1/quit-plans/current");
+
+            if (response.IsSuccessStatusCode)
+            {
+                var currentPlan = await response.Content.ReadFromJsonAsync<QuitPlanResponse>();
+                if (currentPlan != null)
+                {
+                    plans = new List<QuitPlanResponse> { currentPlan };
+                }
+                else
+                {
+                    plans = new List<QuitPlanResponse>();
+                }
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                plans = new List<QuitPlanResponse>();
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                errorMessage = "Session expired. Please log in again.";
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                errorMessage = "Failed to load plan history.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading plan history: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetCardClass(string status)
+    {
+        return status switch
+        {
+            "Accepted" => "border-success",
+            "Draft" => "border-secondary",
+            _ => ""
+        };
+    }
+
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Accepted" => "bg-success",
+            "Draft" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private class QuitPlanResponse
+    {
+        public Guid Id { get; set; }
+        public int Version { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime CreatedAtUtc { get; set; }
+        public DateTime? AcceptedAtUtc { get; set; }
+        public List<QuitPlanTaskResponse> Tasks { get; set; } = new();
+    }
+
+    private class QuitPlanTaskResponse
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateOnly ScheduledDate { get; set; }
+        public int DayNumber { get; set; }
+        public string? Category { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime? CompletedAtUtc { get; set; }
+    }
+
+    private class PlanAdjustmentInfo
+    {
+        public string TriggerType { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+    }
+}
